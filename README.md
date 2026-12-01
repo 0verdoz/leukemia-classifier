@@ -4,7 +4,7 @@ A Data Engineering + ML project: two leukaemia classifiers built from real
 gene-expression data, compared honestly, with a front-end anyone can use
 and an ETL pipeline that shapes an uploaded dataset to fit the model.
 
-**The short version:** the Rahi classifier works (ROC-AUC 0.975, real
+**The short version:** the Rahi classifier works (ROC-AUC 0.9834, real
 signal verified). The TCGA+GTEx classifier scores a perfect 1.0000 and is
 **not trustworthy** — it learned to tell the two projects apart, not
 leukaemia from healthy blood. Only the Rahi model is served by the
@@ -63,7 +63,7 @@ User upload (CSV / TSV) ─────────┘
               → SelectKBest 200 → scaler → SMOTE
                                  │
                                  ▼
-              model: Gradient Boosting (v3: AdaBoost)
+              model: AdaBoost + SMOTE (v3 champion)
                                  │
                                  ▼
               Flask front-end: predictions at threshold 0.65
@@ -83,7 +83,7 @@ User upload (CSV / TSV) ─────────┘
 |---|---|---|
 | Samples | 258 (228 ALL / 30 Normal) | 243 (173 LAML / 70 GTEx blood) |
 | Platform | Microarray, 54,675 probes | RNA-seq, 60,498 Ensembl genes |
-| Champion | Gradient Boosting + SMOTE, ROC-AUC **0.975** | Every model ROC-AUC **1.0000** |
+| Champion | AdaBoost + SMOTE, ROC-AUC **0.9834** | Every model ROC-AUC **1.0000** |
 | Verdict | Real signal — same-study check 0.987 | Project detector — 92% of breast tumours called "leukaemia" |
 
 Same pipeline for both (KNN imputation → variance filter → SelectKBest
@@ -94,6 +94,40 @@ The TCGA+GTEx work lives in its own repo:
 [leukemia-tcga-gtex](https://github.com/0verdoz/leukemia-tcga-gtex).
 The comparison itself stays here, in [COMPARISON.md](COMPARISON.md).
 
+## Best models across v1, v2 and v3
+
+Three rounds of training on the Rahi data, same protocol (v2 and v3 are
+5-seed means; v1 was a single seed). **Best overall is AdaBoost +
+SMOTE (v3)** — ROC-AUC 0.9834, ALL recall 0.987, Normal recall 0.80.
+It is the only model that is top on the score and on the healthy recall
+at the same time. AdaBoost without SMOTE has the top AUC (0.9848) but
+catches only 67% of healthy samples. The v1 Random Forest number
+(0.9891) is a single seed, and its Normal recall was 0.33 — that is why
+it was never the champion.
+
+| Model | Version | ROC-AUC | ALL recall | Normal recall |
+|---|---|---|---|---|
+| **AdaBoost + SMOTE** | **v3** | **0.9834** | **0.987** | **0.80** |
+| AdaBoost, no SMOTE | v3 | 0.9848 | 0.987 | 0.67 |
+| Random Forest, no SMOTE | v2 | 0.9826 | 0.991 | 0.47 |
+| Random Forest + SMOTE | v2 | 0.9822 | 0.991 | 0.60 |
+| XGBoost, no SMOTE | v3 | 0.9797 | 0.991 | 0.40 |
+| Gradient Boosting + SMOTE | v2 | 0.9754 | 0.983 | 0.73 |
+| Voting (RF + GB + LR) | v3 | 0.9754 | 0.978 | 0.73 |
+| XGBoost + SMOTE | v3 | 0.9754 | 0.983 | 0.70 |
+| Gradient Boosting | v1 | 0.9746 | 0.957 | 0.50 |
+| Random Forest | v1 | 0.9891 | 1.00 | 0.33 |
+| FNN | v2 | 0.8051 | 0.374 | 1.00 |
+| 1D-CNN | v3 | 0.8011 | 0.374 | 1.00 |
+| Naive Bayes | v3 | 0.7870 | 0.574 | 1.00 |
+
+The deep models never got close: the best net (1D-CNN, 0.8011) is barely
+better than FNN (0.8051), and they collapse to calling almost everything
+Normal. The Transformer learned nothing — ROC-AUC 0.500 on all five
+seeds. Full numbers: [RAHI_V3.md](RAHI_V3.md) and
+`results/rahi_v3_metrics.json` (v3), `results/rahi_v2_metrics.json`
+(v2), `results/rahi_v1_metrics.json` (v1).
+
 ## The Abbasi et al. reproduction (separate repo)
 
 A clean, from-scratch rerun of Abbasi et al. 2024 (Heliyon e25369),
@@ -101,8 +135,8 @@ predicting `tumour_confirmed` (729/538), **not** leukaemia: the paper's
 data has zero healthy controls. Real numbers: RF 98.0%, best honest DT
 99.2%, FNN/RNN tied 97.5%. The paper's 100% accuracy is false, its NB
 73% doesn't reproduce (honest 95–96%), and its RNN code as published
-would crash. It lives in a separate repo (`leukemia-reproduction`,
-not yet pushed to GitHub).
+would crash. It lives in a separate repo:
+[leukemia-reproduction](https://github.com/0verdoz/leukemia-reproduction).
 
 ## Front-end
 
@@ -118,8 +152,10 @@ Two ways to get a prediction:
    and reports exactly what it did.
 
 Decision threshold 0.65 (the deep dive found 0.6–0.7 beats 0.5).
-Held-out numbers for the served recipe: ROC-AUC 0.975, ALL recall 0.98,
-Normal recall 0.73. The served model itself is fitted on all 258 samples.
+The served model is still Gradient Boosting + SMOTE (held-out ROC-AUC
+0.975, ALL recall 0.98, Normal recall 0.73). The served model itself is
+fitted on all 258 samples. Swapping in the v3 winner AdaBoost + SMOTE
+is a one-line change — see [RAHI_V3.md](RAHI_V3.md).
 
 ## What the patient record actually is
 
