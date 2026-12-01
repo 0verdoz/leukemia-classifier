@@ -46,6 +46,37 @@ venv/bin/python frontend/smoke_test.py
 Python 3.12. The front-end needs the Rahi data downloaded first —
 the app loads it at startup.
 
+## The pipeline — Data Engineering + ML in one project
+
+This is one pipeline, end to end: data engineering brings the data in
+and shapes it, machine learning learns from it, the front-end serves
+it. The same ETL that prepares the training data also prepares every
+user upload, so training and serving never drift apart.
+
+```
+Zenodo download (md5-verified) ──┐
+                                 ├─► ETL (load, align genes, scale check)
+User upload (CSV / TSV) ─────────┘
+                                 │
+                                 ▼
+              ML pipeline: KNN impute → variance filter
+              → SelectKBest 200 → scaler → SMOTE
+                                 │
+                                 ▼
+              model: Gradient Boosting (v3: AdaBoost)
+                                 │
+                                 ▼
+              Flask front-end: predictions at threshold 0.65
+```
+
+| Stage | What happens | Where |
+|---|---|---|
+| Extract | Download the Rahi data from Zenodo and verify the md5; the TCGA+GTEx data is fetched from UCSC Xena (separate repo) | `src/download_rahi.py`, TCGA repo fetch scripts |
+| Transform | Align every table to the model's 54,675 genes; drop extra columns; flag log2-scale uploads; KNN-impute missing values; pick the 200 most informative genes; scale | `src/etl.py`, the pipeline in the training scripts |
+| Load | Aligned data goes straight into the model — in training and at prediction time, through the same code | `frontend/app.py`, `src/train_rahi_v2.py` |
+| Train & evaluate | 5 seeds, stratified 80/20, metrics written as JSON | `src/train_rahi_v2.py`, `src/train_rahi_v3.py`, `results/*.json` |
+| Serve | Flask app fits the champion in memory and serves predictions; smoke test covers both paths | `frontend/app.py`, `frontend/smoke_test.py` |
+
 ## The two classifiers
 
 | | Rahi (ALL) | TCGA+GTEx (AML) |
