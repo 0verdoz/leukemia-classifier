@@ -1,21 +1,21 @@
-"""Leukaemia classifier — front-end wrapper (Rahi model).
+"""Leukaemia classifier - front-end wrapper (Rahi model).
 
 Serves the Rahi GB+SMOTE champion (the trustworthy classifier from the
-comparison — NOT the TCGA model, which is a project detector) behind a
+comparison - NOT the TCGA model, which is a project detector) behind a
 plain web page:
 
 - Type in values for the 15 most informative genes and get a prediction
   (genes you leave blank are filled in by the pipeline's KNN imputer
-  from the most similar training patients — the page says so plainly).
+  from the most similar training patients - the page says so plainly).
 - Or upload a patient expression table (CSV/TSV, one row per patient) and
   get a prediction per row, via the ETL in src/etl.py.
 
-The model is fitted in memory at startup from the Rahi data files — no
+The model is fitted in memory at startup from the Rahi data files - no
 model file is loaded. The reported numbers (ROC-AUC 0.975, ALL recall
 0.98, Normal recall 0.73) come from held-out testing of this same recipe;
 the served model itself is fitted on all 258 samples.
 
-Decision threshold 0.65 (the deep dive found 0.6–0.7 beats 0.5).
+Decision threshold 0.65 (the deep dive found 0.6-0.7 beats 0.5).
 
 Run:  venv/bin/python frontend/app.py   then open http://127.0.0.1:5000
 """
@@ -75,7 +75,7 @@ MODEL_GENES = expr.index[var_mask][sel_mask].tolist()
 F_SCORES = pipe.named_steps["sel"].scores_[sel_mask]
 top_idx = np.argsort(F_SCORES)[::-1][:TOP_N]
 TOP_GENES = [(MODEL_GENES[i], float(F_SCORES[i])) for i in top_idx]
-# Training medians on the raw scale, for defaults and ETL fill — for ALL
+# Training medians on the raw scale, for defaults and ETL fill - for ALL
 # training genes, because the pipeline expects the full 54,675-gene input
 # and does its own selection down to 200 inside.
 ALL_GENES = expr.index.tolist()
@@ -83,7 +83,7 @@ MEDIANS = pd.DataFrame(X, columns=expr.index).median()
 TRAIN_RANGE = (float(np.nanmin(X)), float(np.nanmax(X)))
 
 MODEL_INFO = {
-    "name": "Rahi ALL classifier — Gradient Boosting + SMOTE",
+    "name": "Rahi ALL classifier - Gradient Boosting + SMOTE",
     "samples": "258 (228 ALL across 8 subtypes / 30 Normal)",
     "genes": "200 selected from 54,675 microarray probes",
     "roc_auc": "0.975 (held-out, 5 seeds)",
@@ -119,7 +119,7 @@ def index():
 def predict_manual():
     # Genes left blank stay NaN: the pipeline's KNN imputer fills them
     # from the most similar training patients. (Median-filling was tried
-    # first and dropped — the medians are ALL-dominated, so a median-filled
+    # first and dropped - the medians are ALL-dominated, so a median-filled
     # row looks like ALL and the model called everything ALL.)
     row = pd.DataFrame(np.nan, index=["manual entry"], columns=ALL_GENES)
     filled = []
