@@ -2,11 +2,11 @@
 
 The user asked for a pipeline that uploads a dataset, transforms it to fit
 what the model needs, and loads it into the model. That is exactly what this
-does — three steps, each reported so nothing happens silently:
+does - three steps, each reported so nothing happens silently:
 
-1. Extract — read a CSV / TSV / gzipped table. First column is the sample
+1. Extract - read a CSV / TSV / gzipped table. First column is the sample
    ID (or the row index, if the first column is numeric).
-2. Transform — align the columns to the model's full input space
+2. Transform - align the columns to the model's full input space
    (54,675 training genes):
    - columns that match a training gene (exact probe ID, whitespace
      stripped) are kept;
@@ -19,10 +19,10 @@ does — three steps, each reported so nothing happens silently:
    - extra columns the training data never had are dropped (counted).
    A scale check compares the upload's value range with the training
    data's. The Rahi model was trained on raw microarray intensities
-   (0–415,373). If an upload's values look log2-transformed or otherwise
-   rescaled, the report flags it — the ETL does NOT silently convert
+   (0-415,373). If an upload's values look log2-transformed or otherwise
+   rescaled, the report flags it - the ETL does NOT silently convert
    scales, because a wrong guess there would corrupt every prediction.
-3. Load — return the aligned frame (samples x 200 model genes, in model
+3. Load - return the aligned frame (samples x 200 model genes, in model
    order) plus a plain-language report, ready for the pipeline's transform
    and the model.
 
@@ -62,7 +62,7 @@ def align_to_model(df, all_genes, model_genes, training_medians, training_range)
 
     The pipeline was fitted on all training genes (54,675 probes) and does
     its own selection down to 200 inside, so the aligned frame must carry
-    every training gene — not just the 200. Genes missing from the upload
+    every training gene - not just the 200. Genes missing from the upload
     are filled with their training median; columns the training data never
     had are dropped.
 
@@ -83,13 +83,13 @@ def align_to_model(df, all_genes, model_genes, training_medians, training_range)
         else:
             aligned[g] = np.nan  # left for the pipeline's KNN imputer
     # Stray NaNs inside present columns are likewise left for the KNN
-    # imputer — the pipeline was built for exactly this.
+    # imputer - the pipeline was built for exactly this.
     lo, hi = float(np.nanmin(df.values)), float(np.nanmax(df.values))
     train_lo, train_hi = training_range
     scale_warning = None
     if hi < 100:
         scale_warning = (
-            f"values run {lo:.2f} to {hi:.2f} — that looks log2-transformed "
+            f"values run {lo:.2f} to {hi:.2f} - that looks log2-transformed "
             f"or rescaled. The model was trained on raw intensities "
             f"({train_lo:.0f} to {train_hi:.0f}), so these predictions may "
             f"not be comparable. Upload raw intensities if you have them."
@@ -98,7 +98,7 @@ def align_to_model(df, all_genes, model_genes, training_medians, training_range)
         scale_warning = (
             f"values include negatives (min {lo:.2f}). The model was trained "
             f"on raw intensities ({train_lo:.0f} to {train_hi:.0f}), so "
-            f"negative values are unexpected — check the file."
+            f"negative values are unexpected - check the file."
         )
     report = {
         "samples": int(len(df)),

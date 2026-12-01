@@ -1,19 +1,19 @@
-"""Rahi deep dive — test the v1 classifier completely before touching TCGA.
+"""Rahi deep dive - test the v1 classifier completely before touching TCGA.
 
 v1 (train_rahi.py, single 80/20 split, seed 42) said RF ROC-AUC 0.989, GB
-0.975 — but the test set had only 6 Normal samples, so those numbers are
+0.975 - but the test set had only 6 Normal samples, so those numbers are
 fragile. This script stress-tests them:
 
-A. Multi-seed repeated splits — 5 different stratified 80/20 splits, RF / GB /
+A. Multi-seed repeated splits - 5 different stratified 80/20 splits, RF / GB /
    LR. Mean +- std tells us whether v1 was a lucky split.
-B. Repeated stratified 5-fold CV (3 repeats) — a stabler estimate than one split.
-C. Leave-one-GEO-dataset-out (LOGO) — train on 7 studies, test on the 8th.
+B. Repeated stratified 5-fold CV (3 repeats) - a stabler estimate than one split.
+C. Leave-one-GEO-dataset-out (LOGO) - train on 7 studies, test on the 8th.
    The honest generalisation test: does the model learn leukaemia, or does it
    learn which study a sample came from? (GSE13159 alone is 120/258 samples.)
-D. Per-subtype recall — out-of-fold predictions on all 258 samples, broken
+D. Per-subtype recall - out-of-fold predictions on all 258 samples, broken
    down by subtype. Which subtypes does the binary classifier miss?
-E. Threshold analysis — is 0.5 the right cut-off for an 88/12 task?
-F. Feature stability — do the same genes get selected across seeds, or does
+E. Threshold analysis - is 0.5 the right cut-off for an 88/12 task?
+F. Feature stability - do the same genes get selected across seeds, or does
    the selection change every time? Top genes by RF importance.
 
 Outputs: results/rahi_deepdive.json + printed summary.
@@ -121,7 +121,7 @@ for name, factory in MODELS.items():
                   "max": round(float(np.max(vals)), 4)}
     results["multi_seed"][name] = {"per_seed": rows, "aggregate": agg}
     print(f"  {name}: ROC-AUC {agg['roc_auc']['mean']} +- {agg['roc_auc']['std']} "
-          f"(range {agg['roc_auc']['min']}–{agg['roc_auc']['max']}) | "
+          f"(range {agg['roc_auc']['min']}-{agg['roc_auc']['max']}) | "
           f"recall Normal {agg['recall_Normal']['mean']} +- {agg['recall_Normal']['std']} | "
           f"recall ALL {agg['recall_ALL']['mean']} +- {agg['recall_ALL']['std']}")
 
@@ -141,7 +141,7 @@ for name in ["random_forest", "gradient_boosting"]:
         "roc_auc_min": round(float(np.min(aucs)), 4),
         "roc_auc_max": round(float(np.max(aucs)), 4)}
     print(f"  {name}: ROC-AUC {np.mean(aucs):.4f} +- {np.std(aucs):.4f} "
-          f"(range {np.min(aucs):.4f}–{np.max(aucs):.4f})")
+          f"(range {np.min(aucs):.4f}-{np.max(aucs):.4f})")
 
 # ------------------------------------------------------------------ C. LOGO
 print("\n=== C. Leave-one-GEO-dataset-out ===")
@@ -156,7 +156,7 @@ for name in ["random_forest", "gradient_boosting"]:
                         "n_normal_test": int((y[te] == 0).sum()),
                         "skipped": "cannot train: no Normal samples in the "
                                    "training fold (all 30 controls are in GSE13159)"}
-            print(f"  {name} | hold out {g}: SKIPPED — no Normal samples left "
+            print(f"  {name} | hold out {g}: SKIPPED - no Normal samples left "
                   f"to train on (all 30 controls live in GSE13159)")
             continue
         pipe = MODELS[name]()

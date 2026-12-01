@@ -1,4 +1,4 @@
-"""Rahi v2 — FNN + RNN, SMOTE, KNN imputation.
+"""Rahi v2 - FNN + RNN, SMOTE, KNN imputation.
 
 v1's MLP scored ROC-AUC 0.51 (predicted ALL for everything). The user asked
 for real neural nets (FNN + SimpleRNN, as in the Abbasi paper), SMOTE for the

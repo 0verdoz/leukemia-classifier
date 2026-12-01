@@ -1,12 +1,12 @@
-"""Rahi v3 — more DL, Naive Bayes, gradient-boosting cousins, ensembles.
+"""Rahi v3 - more DL, Naive Bayes, gradient-boosting cousins, ensembles.
 
 Follow-up to v2 (champion: Gradient Boosting + SMOTE, ROC-AUC 0.975,
 Normal recall 0.73). The user asked for:
 - more efficient DL models (1D-CNN, LSTM, GRU, small Transformer),
 - Naive Bayes,
 - whether SMOTE is wise on classical models (DL "has the power to
-  handle SMOTE" was his hunch — tested here, both ways, for both),
-- an ensemble that "builds weak models after weak" — that IS boosting,
+  handle SMOTE" was his hunch - tested here, both ways, for both),
+- an ensemble that "builds weak models after weak" - that IS boosting,
   so we test the boosting family properly (AdaBoost, XGBoost, LightGBM)
   plus soft-voting and stacking, and compare against the GB champion.
 

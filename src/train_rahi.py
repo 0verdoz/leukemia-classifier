@@ -1,4 +1,4 @@
-"""Rahi ALL vs Normal classifier — v1.
+"""Rahi ALL vs Normal classifier - v1.
 
 Task: predict whether a sample is leukaemia (ALL) or a healthy control (Normal)
 from gene expression. Data: Rahi 2025 balanced set (Zenodo 17008431),
@@ -14,10 +14,10 @@ Rules this script follows (the Abbasi paper broke all of them):
 - Every random step is seeded (42) so the run is reproducible.
 
 Outputs (results/):
-- rahi_v1_metrics.json — test + cross-validated metrics for every model
-- rahi_v1_model.pkl — the best fitted pipeline (scaler + selector + model),
+- rahi_v1_metrics.json - test + cross-validated metrics for every model
+- rahi_v1_model.pkl - the best fitted pipeline (scaler + selector + model),
   for the front-end / ETL later
-- rahi_v1_selected_genes.txt — the genes the winning pipeline uses
+- rahi_v1_selected_genes.txt - the genes the winning pipeline uses
 """
 
 import json
@@ -75,7 +75,7 @@ print(f"train: {X_train.shape} (ALL {int(y_train.sum())}, "
 # cannot leak the test fold into selection either.
 def make_pipeline(model):
     return Pipeline([
-        # 5,400 missing values in the matrix (0.04%) — median-impute, fit on
+        # 5,400 missing values in the matrix (0.04%) - median-impute, fit on
         # training data only, before anything else touches the features.
         ("imputer", SimpleImputer(strategy="median")),
         ("var", VarianceThreshold(threshold=1e-4)),
