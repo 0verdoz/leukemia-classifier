@@ -130,4 +130,5 @@ Cons:
   [leukemia-tcga-gtex](https://github.com/0verdoz/leukemia-tcga-gtex)):
   `src/train_tcga.py`, `results/tcga_v1_metrics.json`,
   `src/evaluate_tcga.py`, `results/tcga_deepdive.json`
-- Reproduction (separate repo: `leukemia-reproduction`, not yet pushed)
+- Reproduction (separate repo:
+  [leukemia-reproduction](https://github.com/0verdoz/leukemia-reproduction))
