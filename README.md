@@ -1,4 +1,4 @@
-# Leukaemia classifier — Rahi ALL vs TCGA+GTEx AML
+# Leukaemia classifier - Rahi ALL vs TCGA+GTEx AML
 
 A Data Engineering + ML project: two leukaemia classifiers built from real
 gene-expression data, compared honestly, with a front-end anyone can use
@@ -6,11 +6,11 @@ and an ETL pipeline that shapes an uploaded dataset to fit the model.
 
 **The short version:** the Rahi classifier works (ROC-AUC 0.9834, real
 signal verified). The TCGA+GTEx classifier scores a perfect 1.0000 and is
-**not trustworthy** — it learned to tell the two projects apart, not
+**not trustworthy** - it learned to tell the two projects apart, not
 leukaemia from healthy blood. Only the Rahi model is served by the
 front-end. Full comparison: [COMPARISON.md](COMPARISON.md).
 
-## Quickstart — how to run
+## Quickstart - how to run
 
 ```bash
 git clone https://github.com/0verdoz/leukemia-classifier.git
@@ -18,7 +18,7 @@ cd leukemia-classifier
 python3 -m venv venv
 venv/bin/pip install -r requirements.txt
 
-# Fetch the Rahi data (1.2 GB from Zenodo, md5-verified) — the data
+# Fetch the Rahi data (1.2 GB from Zenodo, md5-verified) - the data
 # itself is not in this repo
 venv/bin/python src/download_rahi.py
 
@@ -43,10 +43,10 @@ venv/bin/python src/train_rahi_v3.py
 venv/bin/python frontend/smoke_test.py
 ```
 
-Python 3.12. The front-end needs the Rahi data downloaded first —
+Python 3.12. The front-end needs the Rahi data downloaded first -
 the app loads it at startup.
 
-## The pipeline — Data Engineering + ML in one project
+## The pipeline - Data Engineering + ML in one project
 
 This is one pipeline, end to end: data engineering brings the data in
 and shapes it, machine learning learns from it, the front-end serves
@@ -73,7 +73,7 @@ User upload (CSV / TSV) ─────────┘
 |---|---|---|
 | Extract | Download the Rahi data from Zenodo and verify the md5; the TCGA+GTEx data is fetched from UCSC Xena (separate repo) | `src/download_rahi.py`, TCGA repo fetch scripts |
 | Transform | Align every table to the model's 54,675 genes; drop extra columns; flag log2-scale uploads; KNN-impute missing values; pick the 200 most informative genes; scale | `src/etl.py`, the pipeline in the training scripts |
-| Load | Aligned data goes straight into the model — in training and at prediction time, through the same code | `frontend/app.py`, `src/train_rahi_v2.py` |
+| Load | Aligned data goes straight into the model - in training and at prediction time, through the same code | `frontend/app.py`, `src/train_rahi_v2.py` |
 | Train & evaluate | 5 seeds, stratified 80/20, metrics written as JSON | `src/train_rahi_v2.py`, `src/train_rahi_v3.py`, `results/*.json` |
 | Serve | Flask app fits the champion in memory and serves predictions; smoke test covers both paths | `frontend/app.py`, `frontend/smoke_test.py` |
 
@@ -84,7 +84,7 @@ User upload (CSV / TSV) ─────────┘
 | Samples | 258 (228 ALL / 30 Normal) | 243 (173 LAML / 70 GTEx blood) |
 | Platform | Microarray, 54,675 probes | RNA-seq, 60,498 Ensembl genes |
 | Champion | AdaBoost + SMOTE, ROC-AUC **0.9834** | Every model ROC-AUC **1.0000** |
-| Verdict | Real signal — same-study check 0.987 | Project detector — 92% of breast tumours called "leukaemia" |
+| Verdict | Real signal - same-study check 0.987 | Project detector - 92% of breast tumours called "leukaemia" |
 
 Same pipeline for both (KNN imputation → variance filter → SelectKBest
 200 → scaler; RF / GB / LR × SMOTE; FNN / RNN × SMOTE / class weights;
@@ -98,11 +98,11 @@ The comparison itself stays here, in [COMPARISON.md](COMPARISON.md).
 
 Three rounds of training on the Rahi data, same protocol (v2 and v3 are
 5-seed means; v1 was a single seed). **Best overall is AdaBoost +
-SMOTE (v3)** — ROC-AUC 0.9834, ALL recall 0.987, Normal recall 0.80.
+SMOTE (v3)** - ROC-AUC 0.9834, ALL recall 0.987, Normal recall 0.80.
 It is the only model that is top on the score and on the healthy recall
 at the same time. AdaBoost without SMOTE has the top AUC (0.9848) but
 catches only 67% of healthy samples. The v1 Random Forest number
-(0.9891) is a single seed, and its Normal recall was 0.33 — that is why
+(0.9891) is a single seed, and its Normal recall was 0.33 - that is why
 it was never the champion.
 
 | Model | Version | ROC-AUC | ALL recall | Normal recall |
@@ -123,7 +123,7 @@ it was never the champion.
 
 The deep models never got close: the best net (1D-CNN, 0.8011) is barely
 better than FNN (0.8051), and they collapse to calling almost everything
-Normal. The Transformer learned nothing — ROC-AUC 0.500 on all five
+Normal. The Transformer learned nothing - ROC-AUC 0.500 on all five
 seeds. Full numbers: [RAHI_V3.md](RAHI_V3.md) and
 `results/rahi_v3_metrics.json` (v3), `results/rahi_v2_metrics.json`
 (v2), `results/rahi_v1_metrics.json` (v1).
@@ -134,7 +134,7 @@ A clean, from-scratch rerun of Abbasi et al. 2024 (Heliyon e25369),
 predicting `tumour_confirmed` (729/538), **not** leukaemia: the paper's
 data has zero healthy controls. Real numbers: RF 98.0%, best honest DT
 99.2%, FNN/RNN tied 97.5%. The paper's 100% accuracy is false, its NB
-73% doesn't reproduce (honest 95–96%), and its RNN code as published
+73% doesn't reproduce (honest 95-96%), and its RNN code as published
 would crash. It lives in a separate repo:
 [leukemia-reproduction](https://github.com/0verdoz/leukemia-reproduction).
 
@@ -144,22 +144,22 @@ A Flask app serving the Rahi champion (see Quickstart above to run it).
 
 Two ways to get a prediction:
 
-1. **Type in a patient record** — values for the 15 most informative
+1. **Type in a patient record** - values for the 15 most informative
    genes. Genes you leave blank are filled in from the most similar
    patients in the training data (KNN imputation).
-2. **Upload a patient table** — CSV/TSV, one row per patient, first
+2. **Upload a patient table** - CSV/TSV, one row per patient, first
    column the sample ID, other columns gene probe IDs. The ETL aligns it
    and reports exactly what it did.
 
-Decision threshold 0.65 (the deep dive found 0.6–0.7 beats 0.5).
+Decision threshold 0.65 (the deep dive found 0.6-0.7 beats 0.5).
 The served model is still Gradient Boosting + SMOTE (held-out ROC-AUC
 0.975, ALL recall 0.98, Normal recall 0.73). The served model itself is
 fitted on all 258 samples. Swapping in the v3 winner AdaBoost + SMOTE
-is a one-line change — see [RAHI_V3.md](RAHI_V3.md).
+is a one-line change - see [RAHI_V3.md](RAHI_V3.md).
 
 ## What the patient record actually is
 
-The model reads **gene expression** — how strongly each gene is switched
+The model reads **gene expression** - how strongly each gene is switched
 on in a blood sample. Each number you type or upload is one gene's raw
 microarray intensity, measured on a chip for one probe (for example
 `214812_s_at`). In the training data these numbers run from 0 to about
@@ -170,14 +170,14 @@ microarray intensity, measured on a chip for one probe (for example
   dataset record such as GEO. A routine blood test does not produce them.
 - **What they are not:** not a blood count, not haemoglobin or
   white-cell count, not symptoms, not age or sex. The model cannot use
-  any of those — only gene-expression numbers.
+  any of those - only gene-expression numbers.
 - **The scale matters:** the model was trained on raw intensities. If
-  your numbers are small (roughly 0–20) they are probably
-  log2-transformed — the wrong scale. The upload check flags this; do not
+  your numbers are small (roughly 0-20) they are probably
+  log2-transformed - the wrong scale. The upload check flags this; do not
   convert them yourself.
 - **The 15 boxes** in the manual form are the 15 most informative genes
   by F-statistic. The placeholder in each box is that gene's median in
-  the training data — a reference for a typical value. Leave a box empty
+  the training data - a reference for a typical value. Leave a box empty
   and the model fills it in from the most similar patients, but the more
   you leave blank, the less the prediction is about this patient.
 - **Upload format:** CSV or TSV, one row per patient, first column the
@@ -185,29 +185,29 @@ microarray intensity, measured on a chip for one probe (for example
   model's 54,675 training genes and reports matched / missing / dropped
   genes and the value range, so you can see exactly what it did.
 
-![Front-end — home page](docs/screenshots/frontend-index.png)
+![Front-end - home page](docs/screenshots/frontend-index.png)
 
-![Front-end — prediction result](docs/screenshots/frontend-result.png)
+![Front-end - prediction result](docs/screenshots/frontend-result.png)
 
 **Limits, stated on the page itself:** research model, not a medical
-device. ALL only — not AML, not other cancers. Trained on 258 microarray
+device. ALL only - not AML, not other cancers. Trained on 258 microarray
 samples; misses about 1 in 4 normal samples. Never use it for a clinical
 decision.
 
-## ETL — `src/etl.py`
+## ETL - `src/etl.py`
 
 Upload a dataset, transform it to fit the model, load it into the model.
 Three steps, each reported so nothing happens silently:
 
-1. **Extract** — read a CSV / TSV / gzipped table.
-2. **Transform** — align columns to the model's 54,675 training genes;
+1. **Extract** - read a CSV / TSV / gzipped table.
+2. **Transform** - align columns to the model's 54,675 training genes;
    genes missing from the upload are left for the pipeline's KNN imputer
    (median-filling was tried and dropped: the medians are ALL-dominated,
    so a median-filled row looks like ALL and the model called almost
    everything ALL); extra columns are dropped. A scale check flags
-   uploads that look log2-transformed — the model was trained on raw
+   uploads that look log2-transformed - the model was trained on raw
    intensities and the ETL never silently converts scales.
-3. **Load** — the aligned frame goes straight into the pipeline and the
+3. **Load** - the aligned frame goes straight into the pipeline and the
    model, with a plain-language report of matched / missing / dropped
    genes and the value range.
 
@@ -236,7 +236,7 @@ flowchart TD
     F --> U
 ```
 
-## Sequence — an upload prediction
+## Sequence - an upload prediction
 
 ```mermaid
 sequenceDiagram
@@ -303,7 +303,7 @@ leukemia-classifier/
 
 ## Data notes
 
-- Rahi 2025 (Zenodo 17008431): CC-BY-NC-ND 4.0 — non-commercial, no
+- Rahi 2025 (Zenodo 17008431): CC-BY-NC-ND 4.0 - non-commercial, no
   derivatives. The repo carries code + download instructions + citation
   only, never the data or modified versions.
 - TCGA+GTEx now lives in its own repo:
@@ -314,5 +314,5 @@ leukemia-classifier/
 
 ## How to run
 
-See [Quickstart — how to run](#quickstart--how-to-run) at the top:
+See [Quickstart - how to run](#quickstart--how-to-run) at the top:
 clone, install, download the data, run the front-end.
