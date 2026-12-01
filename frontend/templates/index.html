@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Leukaemia classifier — Rahi ALL model</title>
+<title>Leukaemia classifier - Rahi ALL model</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
@@ -13,14 +13,14 @@
 
   <div class="limits">
     <strong>Read this first.</strong> This is a research model, not a medical
-    device. It predicts ALL only — not AML, not other cancers. It was trained
+    device. It predicts ALL only - not AML, not other cancers. It was trained
     on 258 microarray samples and misses about 1 in 4 normal samples
     (Normal recall 0.73). Never use it for a clinical decision.
   </div>
 
   <section class="card">
     <h2>What a patient record actually is</h2>
-    <p>The model reads <strong>gene expression</strong> — how strongly each
+    <p>The model reads <strong>gene expression</strong> - how strongly each
     gene is switched on in a blood sample. Each number you type or upload
     is one gene's raw microarray intensity, measured on a chip for one
     probe (for example <code>214812_s_at</code>). In the training data
@@ -32,15 +32,15 @@
       test does not produce them.</li>
       <li><strong>What they are not:</strong> not a blood count, not
       haemoglobin or white-cell count, not symptoms, not age or sex.
-      The model cannot use any of those — only gene-expression
+      The model cannot use any of those - only gene-expression
       numbers.</li>
       <li><strong>The scale matters:</strong> the model was trained on
-      raw intensities. If your numbers are small (roughly 0–20) they are
-      probably log2-transformed — the wrong scale. The upload check
+      raw intensities. If your numbers are small (roughly 0-20) they are
+      probably log2-transformed - the wrong scale. The upload check
       flags this; do not convert them yourself.</li>
       <li><strong>The 15 boxes</strong> are the 15 most informative
       genes. The placeholder in each box is that gene's median in the
-      training data — a reference for a typical value. Leave a box empty
+      training data - a reference for a typical value. Leave a box empty
       and the model fills it in from the most similar patients, but the
       more you leave blank, the less the prediction is about this
       patient.</li>
@@ -104,7 +104,7 @@
     <p>Enter raw microarray intensities for the 15 most informative genes.
     Leave a box empty and the model fills that gene in from the most
     similar patients in the training data. The other genes work the same
-    way — the placeholder shows each gene's training median as a reference
+    way - the placeholder shows each gene's training median as a reference
     for a typical value.</p>
     <form action="/predict" method="post">
       <div class="genes">
@@ -133,7 +133,7 @@
 
   <footer>
     <p class="muted">Model: Rahi 2025 ALL dataset (Zenodo 17008431), 258 samples.
-    The TCGA+GTEx model is deliberately not served here — it scored a perfect
+    The TCGA+GTEx model is deliberately not served here - it scored a perfect
     1.0000 by detecting which project a sample came from, not leukaemia.
     See COMPARISON.md in the project repo.</p>
   </footer>
