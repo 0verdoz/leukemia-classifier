@@ -10,6 +10,42 @@ signal verified). The TCGA+GTEx classifier scores a perfect 1.0000 and is
 leukaemia from healthy blood. Only the Rahi model is served by the
 front-end. Full comparison: [COMPARISON.md](COMPARISON.md).
 
+## Quickstart — how to run
+
+```bash
+git clone https://github.com/0verdoz/leukemia-classifier.git
+cd leukemia-classifier
+python3 -m venv venv
+venv/bin/pip install -r requirements.txt
+
+# Fetch the Rahi data (1.2 GB from Zenodo, md5-verified) — the data
+# itself is not in this repo
+venv/bin/python src/download_rahi.py
+
+# Run the front-end, then open http://127.0.0.1:5000
+venv/bin/python frontend/app.py
+```
+
+That is all it takes to use it. The app fits the Rahi champion in memory
+at startup (about 50 seconds), then serves the prediction page.
+
+Other things you can run:
+
+```bash
+# Retrain the Rahi v2 models (same pipeline, 5 seeds)
+venv/bin/python src/train_rahi_v2.py
+
+# The v3 sweep: Naive Bayes, AdaBoost, XGBoost, LightGBM, 1D-CNN,
+# LSTM, GRU, Transformer, voting and stacking
+venv/bin/python src/train_rahi_v3.py
+
+# Smoke test for the front-end (expects the app running)
+venv/bin/python frontend/smoke_test.py
+```
+
+Python 3.12. The front-end needs the Rahi data downloaded first —
+the app loads it at startup.
+
 ## The two classifiers
 
 | | Rahi (ALL) | TCGA+GTEx (AML) |
@@ -23,23 +59,23 @@ Same pipeline for both (KNN imputation → variance filter → SelectKBest
 200 → scaler; RF / GB / LR × SMOTE; FNN / RNN × SMOTE / class weights;
 5 seeds, stratified 80/20), so the difference is the data, not the method.
 
+The TCGA+GTEx work lives in its own repo:
+[leukemia-tcga-gtex](https://github.com/0verdoz/leukemia-tcga-gtex).
+The comparison itself stays here, in [COMPARISON.md](COMPARISON.md).
+
 ## The Abbasi et al. reproduction (separate repo)
 
-`~/workspace/github/leukemia-reproduction/` — a clean, from-scratch rerun
-of Abbasi et al. 2024 (Heliyon e25369), predicting `tumour_confirmed`
-(729/538), **not** leukaemia: the paper's data has zero healthy controls.
-Real numbers: RF 98.0%, best honest DT 99.2%, FNN/RNN tied 97.5%. The
-paper's 100% accuracy is false, its NB 73% doesn't reproduce (honest
-95–96%), and its RNN code as published would crash. See its README.
+A clean, from-scratch rerun of Abbasi et al. 2024 (Heliyon e25369),
+predicting `tumour_confirmed` (729/538), **not** leukaemia: the paper's
+data has zero healthy controls. Real numbers: RF 98.0%, best honest DT
+99.2%, FNN/RNN tied 97.5%. The paper's 100% accuracy is false, its NB
+73% doesn't reproduce (honest 95–96%), and its RNN code as published
+would crash. It lives in a separate repo (`leukemia-reproduction`,
+not yet pushed to GitHub).
 
 ## Front-end
 
-A Flask app serving the Rahi champion. Run it:
-
-```bash
-venv/bin/python frontend/app.py
-# open http://127.0.0.1:5000
-```
+A Flask app serving the Rahi champion (see Quickstart above to run it).
 
 Two ways to get a prediction:
 
@@ -112,24 +148,24 @@ Three steps, each reported so nothing happens silently:
 
 ```mermaid
 flowchart LR
-    A[Raw expression data<br/>Rahi Zenodo / Xena Toil] --> B[ETL: load, align genes,<br/>scale check]
-    B --> C[Pipeline: KNN impute →<br/>variance filter → SelectKBest 200 → scaler]
-    C --> D[Model: Gradient Boosting<br/>+ SMOTE]
-    D --> E[Front-end: type in values<br/>or upload a table]
-    E --> F[Prediction: ALL / Normal<br/>+ P(ALL) at threshold 0.65]
+    A[Raw expression data] --> B[ETL load and align genes]
+    B --> C[Pipeline KNN impute and select 200 genes]
+    C --> D[Model Gradient Boosting plus SMOTE]
+    D --> E[Front-end type values or upload a table]
+    E --> F[Prediction ALL or Normal]
 ```
 
 ## Use case
 
 ```mermaid
 flowchart TD
-    U[User with a patient<br/>expression record] --> A[Type in 15 gene values]
-    U --> B[Upload a CSV/TSV table]
+    U[User with a patient record] --> A[Type in 15 gene values]
+    U --> B[Upload a CSV or TSV table]
     A --> C[Front-end]
-    B --> D[ETL: align + report]
+    B --> D[ETL align and report]
     D --> C
-    C --> E[Pipeline + Rahi champion]
-    E --> F[Prediction + P(ALL)]
+    C --> E[Pipeline and Rahi champion]
+    E --> F[Prediction and P ALL]
     F --> U
 ```
 
@@ -141,28 +177,28 @@ sequenceDiagram
     participant F as Front-end
     participant E as ETL
     participant P as Pipeline
-    participant M as Model (GB+SMOTE)
-    U->>F: Upload CSV (patients x genes)
-    F->>E: load_table + align_to_model
-    E-->>F: aligned frame + report<br/>(matched / missing / dropped / scale)
-    F->>P: transform (impute, select 200, scale)
-    P->>M: predict_proba
-    M-->>F: P(ALL) per patient
-    F-->>U: table: sample, P(ALL), call<br/>+ ETL report
+    participant M as Model GB plus SMOTE
+    U->>F: Upload CSV of patients and genes
+    F->>E: load table and align to model
+    E-->>F: aligned frame and report
+    F->>P: transform impute select 200 scale
+    P->>M: predict probability
+    M-->>F: P ALL per patient
+    F-->>U: table sample P ALL call and ETL report
 ```
 
 ## Prediction flow
 
 ```mermaid
 flowchart TD
-    A[Input: 15 typed genes<br/>or uploaded table] --> B{Genes missing?}
-    B -->|Yes| C[KNN imputer fills them<br/>from similar patients]
-    B -->|No| D[Select 200 genes,<br/>scale]
+    A[Input 15 typed genes or uploaded table] --> B{Genes missing}
+    B -->|Yes| C[KNN imputer fills them from similar patients]
+    B -->|No| D[Select 200 genes and scale]
     C --> D
-    D --> E[GB+SMOTE: P(ALL)]
-    E --> F{P(ALL) >= 0.65?}
-    F -->|Yes| G[Call: ALL]
-    F -->|No| H[Call: Normal]
+    D --> E[GB plus SMOTE gives P ALL]
+    E --> F{P ALL at least 0.65}
+    F -->|Yes| G[Call ALL]
+    F -->|No| H[Call Normal]
 ```
 
 ## Project layout
@@ -172,28 +208,30 @@ leukemia-classifier/
 ├── README.md                  this file
 ├── COMPARISON.md              Rahi vs TCGA+GTEx, pros/cons, why either works better
 ├── RAHI_DEEP_DIVE.md          Rahi deep-dive findings
+├── RAHI_V3.md                 v3 sweep: AdaBoost champion, new DL models, SMOTE verdict
 ├── NOTES.md                   build notes (datasets, licenses, pipeline plan)
+├── GENERAL_LEUKEMIA_SCOPE.md  draft scope: leukaemia in general via MILE (not started)
+├── requirements.txt
+├── .gitignore
 ├── src/
-│   ├── fetch_tcga_gtex.py     phenotype + sample selection (Xena Toil)
-│   ├── fetch_tcga_expression.py  TPM fetch, chunked + checkpointed
-│   ├── fetch_cross_tissue.py  batch-test controls (BRCA + muscle)
-│   ├── train_rahi_v2.py       Rahi v2: FNN/RNN, SMOTE, KNN imputation
-│   ├── train_tcga.py          TCGA v1, same pipeline as Rahi v2
-│   ├── evaluate_rahi.py       Rahi deep dive
-│   ├── evaluate_tcga.py       TCGA deep dive + batch test
-│   └── etl.py                 upload → align → report
+│   ├── download_rahi.py     fetch the Rahi data from Zenodo, verify md5
+│   ├── train_rahi.py        Rahi v1
+│   ├── train_rahi_v2.py     Rahi v2: FNN/RNN, SMOTE, KNN imputation
+│   ├── train_rahi_v3.py     Rahi v3: NB, AdaBoost, XGBoost, LightGBM, CNN/LSTM/GRU,
+│   │                        Transformer, voting, stacking
+│   ├── evaluate_rahi.py     Rahi deep dive
+│   └── etl.py               upload → align → report
 ├── frontend/
-│   ├── app.py                 Flask app (Rahi champion, fitted in memory)
-│   ├── smoke_test.py          end-to-end test: manual + upload paths
-│   └── templates/ + static/   the page
+│   ├── app.py               Flask app (Rahi champion, fitted in memory)
+│   ├── smoke_test.py        end-to-end test: manual + upload paths
+│   └── templates/ + static/ the page
 ├── data/
-│   ├── rahi/                  Rahi expression + metadata (CC-BY-NC-ND: code only in repo)
-│   └── tcga_gtex/             TCGA+GTEx expression, labels, cross-tissue controls
+│   └── rahi/                Rahi expression + metadata (CC-BY-NC-ND: code only in repo)
 └── results/
     ├── rahi_v2_metrics.json   Rahi v2 numbers (5 seeds)
-    ├── tcga_v1_metrics.json   TCGA v1 numbers (5 seeds)
-    ├── tcga_deepdive.json     TCGA deep dive + batch-test verdict
-    └── *_model.pkl            saved champion models
+    ├── rahi_v3_metrics.json   Rahi v3 numbers (5 seeds)
+    ├── rahi_deepdive.json     Rahi deep dive
+    └── *_model.pkl            saved champion models (not in the repo)
 ```
 
 ## Data notes
@@ -201,19 +239,13 @@ leukemia-classifier/
 - Rahi 2025 (Zenodo 17008431): CC-BY-NC-ND 4.0 — non-commercial, no
   derivatives. The repo carries code + download instructions + citation
   only, never the data or modified versions.
-- TCGA+GTEx (UCSC Xena Toil recompute): log2(TPM+0.001). One artifact
-  row (`sampleID`, not a gene) was dropped from the fetched matrix.
-- The TCGA model is kept in the repo for the comparison only. It must
-  not be served as a leukaemia predictor.
+- TCGA+GTEx now lives in its own repo:
+  [leukemia-tcga-gtex](https://github.com/0verdoz/leukemia-tcga-gtex).
+  Its model is kept for the comparison only. It must not be served as
+  a leukaemia predictor.
 ```
 
-## How to run the front-end
+## How to run
 
-```bash
-cd ~/workspace/github/leukemia-classifier
-venv/bin/python frontend/app.py
-# open http://127.0.0.1:5000
-```
-
-Smoke test (expects the app running): `venv/bin/python frontend/smoke_test.py`
-— manual ALL/Normal samples + full and partial uploads, all passing.
+See [Quickstart — how to run](#quickstart--how-to-run) at the top:
+clone, install, download the data, run the front-end.

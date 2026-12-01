@@ -126,6 +126,8 @@ Cons:
 
 - Rahi: `src/train_rahi_v2.py`, `results/rahi_v2_metrics.json`,
   `RAHI_DEEP_DIVE.md`
-- TCGA: `src/train_tcga.py`, `results/tcga_v1_metrics.json`,
+- TCGA (own repo:
+  [leukemia-tcga-gtex](https://github.com/0verdoz/leukemia-tcga-gtex)):
+  `src/train_tcga.py`, `results/tcga_v1_metrics.json`,
   `src/evaluate_tcga.py`, `results/tcga_deepdive.json`
-- Reproduction (separate repo): `~/workspace/github/leukemia-reproduction/`
+- Reproduction (separate repo: `leukemia-reproduction`, not yet pushed)
