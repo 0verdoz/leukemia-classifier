@@ -1,0 +1,10 @@
+# Data (Rahi: CC-BY-NC-ND 4.0 — never redistribute; fetch it yourself)
+data/
+# Virtual environment
+venv/
+__pycache__/
+*.py[cod]
+# Saved models (refit from the raw data with src/train_*.py)
+*.pkl
+# OS / editor
+.DS_Store
