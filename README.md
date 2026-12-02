@@ -10,6 +10,29 @@ signal verified). The TCGA+GTEx classifier scores a perfect 1.0000 and is
 leukaemia from healthy blood. Only the Rahi model is served by the
 front-end. Full comparison: [COMPARISON.md](COMPARISON.md).
 
+## Aim - why this project exists
+
+The aim is to build a leukaemia predictor that actually predicts
+leukaemia. Abbasi et al. 2024 claimed to predict leukaemia, but their
+data has no healthy controls at all - all 1,267 donors already have
+ALL - so their models can only predict `tumour_confirmed`, a specimen
+flag, not whether a patient has leukaemia. We proved that in a clean
+reproduction, in its own repo:
+[leukemia-reproduction](https://github.com/0verdoz/leukemia-reproduction).
+
+So this project starts over on data that does have controls: Rahi
+(ALL vs normal blood) here, and TCGA+GTEx (AML vs normal blood) in
+[leukemia-tcga-gtex](https://github.com/0verdoz/leukemia-tcga-gtex).
+
+Two things the results make plain. First, recall depends on the
+dataset: the Rahi champion catches 80% of healthy samples (Normal
+recall 0.80), while the TCGA models claim 100% - and that 100% is a
+batch artefact, not biology. Second, neither dataset alone predicts
+leukaemia as a whole. To do that we would need to combine different
+leukaemia datasets (ALL, AML, CLL, CML and healthy controls in one
+design). As it stands: this repo predicts Acute Lymphoblastic
+Leukaemia (ALL); the TCGA repo predicts Acute Myeloid Leukaemia (AML).
+
 ## Quickstart - how to run
 
 ```bash
@@ -126,7 +149,9 @@ better than FNN (0.8051), and they collapse to calling almost everything
 Normal. The Transformer learned nothing - ROC-AUC 0.500 on all five
 seeds. Full numbers: [RAHI_V3.md](RAHI_V3.md) and
 `results/rahi_v3_metrics.json` (v3), `results/rahi_v2_metrics.json`
-(v2), `results/rahi_v1_metrics.json` (v1).
+(v2), `results/rahi_v1_metrics.json` (v1). Unseen-data tests with
+confusion matrices (TP, FP, TN, FN) for every model:
+[EXTERNAL_TESTS.md](EXTERNAL_TESTS.md).
 
 ## The Abbasi et al. reproduction (separate repo)
 
@@ -277,6 +302,7 @@ leukemia-classifier/
 ├── COMPARISON.md              Rahi vs TCGA+GTEx, pros/cons, why either works better
 ├── RAHI_DEEP_DIVE.md          Rahi deep-dive findings
 ├── RAHI_V3.md                 v3 sweep: AdaBoost champion, new DL models, SMOTE verdict
+├── EXTERNAL_TESTS.md          unseen-data tests, confusion matrices for every model
 ├── NOTES.md                   build notes (datasets, licenses, pipeline plan)
 ├── GENERAL_LEUKEMIA_SCOPE.md  draft scope: leukaemia in general via MILE (not started)
 ├── requirements.txt
@@ -288,6 +314,7 @@ leukemia-classifier/
 │   ├── train_rahi_v3.py     Rahi v3: NB, AdaBoost, XGBoost, LightGBM, CNN/LSTM/GRU,
 │   │                        Transformer, voting, stacking
 │   ├── evaluate_rahi.py     Rahi deep dive
+│   ├── compute_confusion.py confusion matrices, held-out + LOGO
 │   └── etl.py               upload → align → report
 ├── frontend/
 │   ├── app.py               Flask app (Rahi champion, fitted in memory)
@@ -299,6 +326,7 @@ leukemia-classifier/
     ├── rahi_v2_metrics.json   Rahi v2 numbers (5 seeds)
     ├── rahi_v3_metrics.json   Rahi v3 numbers (5 seeds)
     ├── rahi_deepdive.json     Rahi deep dive
+    ├── confusion_matrices.json TP/FP/TN/FN, held-out + LOGO
     └── *_model.pkl            saved champion models (not in the repo)
 ```
 

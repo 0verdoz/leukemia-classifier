@@ -12,9 +12,12 @@ in results is the data, not the method.
   (ROC-AUC ~0.98) but the signal survived a same-study check: it is real
   leukaemia biology.
 - **TCGA+GTEx looks perfect (ROC-AUC 1.0000) and is not.** The batch test
-  proves it learned to tell TCGA from GTEx, not AML from normal blood.
-  It called 92% of breast tumours "leukaemia" - because they came from
-  TCGA. It must not ship as a leukaemia predictor.
+  proves the Gradient Boosting champion learned to tell TCGA from GTEx,
+  not AML from normal blood. It called 92% of breast tumours
+  "leukaemia" - because they came from TCGA. It must not ship as a
+  leukaemia predictor. (Nuance: Random Forest and logistic regression
+  called 0% of the breast tumours leukaemia - the batch failure is
+  model-specific, not universal. See the TCGA cons below.)
 
 ## Side by side
 
@@ -66,9 +69,17 @@ Pros:
   of the batch trap the Frontiers paper warned about.
 
 Cons:
-- The 1.0000 is an artefact. The model detects the project, not the
-  disease: 92% of TCGA breast tumours called "LAML", 0% of GTEx muscle.
-  Any TCGA sample fed to it would likely come back "leukaemia".
+- The 1.0000 is an artefact for the Gradient Boosting champion. It
+  detects the project, not the disease: 92% of TCGA breast tumours
+  called "LAML", 0% of GTEx muscle. Any TCGA sample fed to it would
+  likely come back "leukaemia".
+- The batch failure is model-specific, not universal: Random Forest
+  and logistic regression call 0 of 50 breast tumours LAML, confidently
+  (mean probability 0.09 and 0.01). That does not clear them - the
+  reverse confound (GTEx with leukaemia, TCGA normal blood) does not
+  exist in the data, so no test can prove they learned real biology.
+  The verdict stands: do not ship any TCGA model as a leukaemia
+  predictor.
 - The top genes are pseudogenes and uncharacterised transcripts - not
   leukaemia biology (no CD34, KIT, FLT3, NPM1-type markers on top).
   Pseudogenes are exactly the features most sensitive to differences in
