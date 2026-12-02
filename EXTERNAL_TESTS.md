@@ -21,16 +21,36 @@ and the other way round. To predict leukaemia as a whole, the
 datasets would have to be combined into one predictor. That is not
 done here; each classifier is tested on its own task.
 
-## How to read a confusion matrix
+## How to read a confusion matrix - in plain words
 
-Each table counts what the model did on samples it had not seen,
-out of n samples in total:
+Imagine a doctor's test given to 260 people. 230 of them have ALL
+and 30 are healthy. The test says "ALL" or "Normal" for each person.
+Four things can happen:
 
-- **TP (true positive):** a leukaemia sample correctly called leukaemia.
-- **FP (false positive):** a normal sample wrongly called leukaemia.
-- **TN (true negative):** a normal sample correctly called normal.
-- **FN (false negative):** a leukaemia sample missed (called normal).
-- **Accuracy:** (TP + TN) / n, written as "x correct out of n".
+- **TP (true positive) - the test found a sick person.** The person
+  has ALL and the test says ALL. This is a correct catch. AdaBoost:
+  227.
+- **FN (false negative) - the test missed a sick person.** The person
+  has ALL but the test says Normal. This is the dangerous mistake:
+  a sick person is sent home. AdaBoost: 3.
+- **TN (true negative) - the test cleared a healthy person.** The
+  person is healthy and the test says Normal. This is a correct
+  all-clear. AdaBoost: 24.
+- **FP (false positive) - the test wrongly flagged a healthy
+  person.** The person is healthy but the test says ALL. This is a
+  false alarm: worry and extra tests for someone who is fine.
+  AdaBoost: 6.
+
+So out of 260 people, AdaBoost got 251 right (227 sick found + 24
+healthy cleared) and 9 wrong (3 sick missed + 6 healthy falsely
+flagged). Accuracy is just the share right: 251 out of 260.
+
+Why the two mistakes are not equal: a missed sick person (FN) is
+worse than a false alarm (FP), because the sick person goes
+untreated. A good test keeps both low, but if you must choose, you
+would rather have false alarms than missed cases. That is why the
+tables show all four numbers instead of one score: a single
+accuracy number hides which mistake a model makes.
 
 For Rahi the positive class is ALL. For TCGA the positive class is
 LAML. Every call uses threshold 0.5, the same threshold the v2 and
