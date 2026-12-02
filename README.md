@@ -66,7 +66,7 @@ User upload (CSV / TSV) ─────────┘
               model: AdaBoost + SMOTE (v3 champion)
                                  │
                                  ▼
-              Flask front-end: predictions at threshold 0.65
+              Flask front-end: predictions at threshold 0.5
 ```
 
 | Stage | What happens | Where |
@@ -151,11 +151,12 @@ Two ways to get a prediction:
    column the sample ID, other columns gene probe IDs. The ETL aligns it
    and reports exactly what it did.
 
-Decision threshold 0.65 (the deep dive found 0.6-0.7 beats 0.5).
-The served model is still Gradient Boosting + SMOTE (held-out ROC-AUC
-0.975, ALL recall 0.98, Normal recall 0.73). The served model itself is
-fitted on all 258 samples. Swapping in the v3 winner AdaBoost + SMOTE
-is a one-line change - see [RAHI_V3.md](RAHI_V3.md).
+Decision threshold 0.5, the threshold the v3 numbers were measured at.
+(The old 0.65 was tuned for GB; AdaBoost scores sit closer to 0.5, so
+0.65 would call true ALL samples Normal - the smoke test caught this.)
+The served model is AdaBoost + SMOTE, the v3 winner (held-out ROC-AUC
+0.9834, ALL recall 0.987, Normal recall 0.80). The served model itself is
+fitted on all 258 samples - see [RAHI_V3.md](RAHI_V3.md).
 
 ## What the patient record actually is
 
@@ -191,7 +192,7 @@ microarray intensity, measured on a chip for one probe (for example
 
 **Limits, stated on the page itself:** research model, not a medical
 device. ALL only - not AML, not other cancers. Trained on 258 microarray
-samples; misses about 1 in 4 normal samples. Never use it for a clinical
+samples; misses about 1 in 5 normal samples. Never use it for a clinical
 decision.
 
 ## ETL - `src/etl.py`
@@ -217,7 +218,7 @@ Three steps, each reported so nothing happens silently:
 flowchart LR
     A[Raw expression data] --> B[ETL load and align genes]
     B --> C[Pipeline KNN impute and select 200 genes]
-    C --> D[Model Gradient Boosting plus SMOTE]
+    C --> D[Model AdaBoost plus SMOTE]
     D --> E[Front-end type values or upload a table]
     E --> F[Prediction ALL or Normal]
 ```
@@ -244,7 +245,7 @@ sequenceDiagram
     participant F as Front-end
     participant E as ETL
     participant P as Pipeline
-    participant M as Model GB plus SMOTE
+    participant M as Model AdaBoost plus SMOTE
     U->>F: Upload CSV of patients and genes
     F->>E: load table and align to model
     E-->>F: aligned frame and report
@@ -262,8 +263,8 @@ flowchart TD
     B -->|Yes| C[KNN imputer fills them from similar patients]
     B -->|No| D[Select 200 genes and scale]
     C --> D
-    D --> E[GB plus SMOTE gives P ALL]
-    E --> F{P ALL at least 0.65}
+    D --> E[AdaBoost plus SMOTE gives P ALL]
+    E --> F{P ALL at least 0.5}
     F -->|Yes| G[Call ALL]
     F -->|No| H[Call Normal]
 ```
