@@ -1,8 +1,8 @@
 """Leukaemia classifier - front-end wrapper (Rahi model).
 
-Serves the Rahi GB+SMOTE champion (the trustworthy classifier from the
-comparison - NOT the TCGA model, which is a project detector) behind a
-plain web page:
+Serves the Rahi AdaBoost+SMOTE champion (the trustworthy classifier from
+the comparison - NOT the TCGA model, which is a project detector) behind
+a plain web page:
 
 - Type in values for the 15 most informative genes and get a prediction
   (genes you leave blank are filled in by the pipeline's KNN imputer
@@ -11,11 +11,13 @@ plain web page:
   get a prediction per row, via the ETL in src/etl.py.
 
 The model is fitted in memory at startup from the Rahi data files - no
-model file is loaded. The reported numbers (ROC-AUC 0.975, ALL recall
-0.98, Normal recall 0.73) come from held-out testing of this same recipe;
+model file is loaded. The reported numbers (ROC-AUC 0.9834, ALL recall
+0.987, Normal recall 0.80) come from held-out testing of this same recipe;
 the served model itself is fitted on all 258 samples.
 
-Decision threshold 0.65 (the deep dive found 0.6-0.7 beats 0.5).
+Decision threshold 0.5, the threshold the v3 numbers were measured at.
+(The old 0.65 was tuned for GB; AdaBoost scores sit closer to 0.5, so
+0.65 would call true ALL samples Normal - the smoke test caught this.)
 
 Run:  venv/bin/python frontend/app.py   then open http://127.0.0.1:5000
 """
@@ -27,7 +29,7 @@ import numpy as np
 import pandas as pd
 from flask import Flask, render_template, request
 from imblearn.over_sampling import SMOTE
-from sklearn.ensemble import HistGradientBoostingClassifier
+from sklearn.ensemble import AdaBoostClassifier
 from sklearn.feature_selection import SelectKBest, VarianceThreshold, f_classif
 from sklearn.impute import KNNImputer
 from sklearn.pipeline import Pipeline
@@ -37,7 +39,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 from etl import align_to_model, load_table  # noqa: E402
 
 BASE = os.path.join(os.path.dirname(__file__), "..")
-THRESHOLD = 0.65
+THRESHOLD = 0.5
 TOP_N = 15
 
 app = Flask(__name__)
@@ -63,9 +65,9 @@ pipe = Pipeline([
 pipe.fit(X, y)
 X_p = pipe.transform(X)
 X_s, y_s = SMOTE(random_state=42, k_neighbors=5).fit_resample(X_p, y)
-model = HistGradientBoostingClassifier(random_state=42)
+model = AdaBoostClassifier(n_estimators=200, random_state=42)
 model.fit(X_s, y_s)
-print("champion fitted (GB + SMOTE, all 258 samples)", flush=True)
+print("champion fitted (AdaBoost + SMOTE, all 258 samples)", flush=True)
 
 var_mask = pipe.named_steps["var"].get_support()
 sel_mask = pipe.named_steps["sel"].get_support()
@@ -83,12 +85,12 @@ MEDIANS = pd.DataFrame(X, columns=expr.index).median()
 TRAIN_RANGE = (float(np.nanmin(X)), float(np.nanmax(X)))
 
 MODEL_INFO = {
-    "name": "Rahi ALL classifier - Gradient Boosting + SMOTE",
+    "name": "Rahi ALL classifier - AdaBoost + SMOTE",
     "samples": "258 (228 ALL across 8 subtypes / 30 Normal)",
     "genes": "200 selected from 54,675 microarray probes",
-    "roc_auc": "0.975 (held-out, 5 seeds)",
-    "recall_all": "0.98",
-    "recall_normal": "0.73",
+    "roc_auc": "0.9834 (held-out, 5 seeds)",
+    "recall_all": "0.987",
+    "recall_normal": "0.80",
     "threshold": THRESHOLD,
 }
 
