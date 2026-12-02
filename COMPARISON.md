@@ -25,7 +25,7 @@ in results is the data, not the method.
 | Features | 54,675 probes | 60,498 Ensembl genes |
 | Missing values | 5,400 (0.04%) | 0 |
 | Imbalance | 88/12 | 71/29 |
-| Best tree | GB+SMOTE ROC-AUC 0.975, ALL recall 0.98, Normal recall 0.73 | Every model ROC-AUC 1.0000, recalls 1.0/1.0 |
+| Best tree | AdaBoost+SMOTE ROC-AUC 0.9834, ALL recall 0.987, Normal recall 0.80 (v3 champion; GB+SMOTE was 0.975/0.98/0.73 in v2) | Every model ROC-AUC 1.0000, recalls 1.0/1.0 |
 | Best net | FNN 0.78-0.81, RNN 0.74-0.76 | FNN/RNN 1.0000 |
 | Feature stability | 98/200 genes in all 5 seeds | 143/200 genes in all 5 seeds |
 | Top genes | Affymetrix probe IDs (not yet mapped to symbols) | Pseudogenes: RN7SL182P, SETP10, HNRNPA1P5, RPS3AP28, RPL31P19, ... |
@@ -39,7 +39,7 @@ Pros:
   scores 0.987 - the boundary is leukaemia, not study.
 - Subtype detail: 8 ALL subtypes, per-subtype recall 1.0 except B_ALL
   0.93. A model that knows subtypes is more useful than a yes/no box.
-- Honest numbers: 0.98 with a known weak spot (Normal recall 0.73) is a
+- Honest numbers: 0.9834 with a known weak spot (Normal recall 0.80) is a
   result you can stand behind.
 - Balanced design per subtype (18-40 samples each).
 
@@ -106,10 +106,10 @@ Cons:
   more genes, no missing data, more cases. If the batch problem were
   fixed (batch correction, or a control cohort from the same project),
   it would be the stronger base.
-- **For the front-end:** build on Rahi (GB+SMOTE). State its limits
-  plainly: ALL only, Normal recall ~0.73, microarray, small normal set.
-  Do not ship the TCGA model as a leukaemia predictor - it would call
-  a breast tumour leukaemia.
+- **For the front-end:** build on Rahi (AdaBoost+SMOTE, the v3 champion).
+  State its limits plainly: ALL only, Normal recall 0.80, threshold 0.5,
+  microarray, small normal set. Do not ship the TCGA model as a leukaemia
+  predictor - it would call a breast tumour leukaemia.
 
 ## What would fix TCGA+GTEx
 
@@ -125,7 +125,8 @@ Cons:
 ## Files
 
 - Rahi: `src/train_rahi_v2.py`, `results/rahi_v2_metrics.json`,
-  `RAHI_DEEP_DIVE.md`
+  `src/train_rahi_v3.py`, `results/rahi_v3_metrics.json`,
+  `RAHI_DEEP_DIVE.md`, `RAHI_V3.md`
 - TCGA (own repo:
   [leukemia-tcga-gtex](https://github.com/0verdoz/leukemia-tcga-gtex)):
   `src/train_tcga.py`, `results/tcga_v1_metrics.json`,
