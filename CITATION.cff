@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Leukaemia classifier: Rahi ALL vs TCGA+GTEx AML"
+abstract: "Acute lymphoblastic leukaemia classifier from gene expression (Rahi 2025), with model comparison and evaluation."
+authors:
+  - family-names: "William"
+    given-names: "Michel"
+repository-code: "https://github.com/0verdoz/leukemia-classifier"
+license: MIT
